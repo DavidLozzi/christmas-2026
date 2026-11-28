@@ -106,6 +106,11 @@ function renderSpotify(sp, playlists, christmas) {
   const pp = $("#play-pause");
   pp.textContent = sp.is_playing ? "⏸" : "▶";
   pp.setAttribute("aria-label", sp.is_playing ? "Pause" : "Play");
+  const sh = $("#shuffle");
+  const shuffleOn = sp.shuffle !== false;
+  sh.setAttribute("aria-pressed", String(shuffleOn));
+  sh.classList.toggle("ghost", !shuffleOn);
+  sh.textContent = shuffleOn ? "🔀 Shuffle on" : "🔀 Shuffle off";
   const err = $("#spotify-error");
   err.hidden = !sp.error;
   err.textContent = sp.error || "";
@@ -150,6 +155,8 @@ $("#scan").addEventListener("click", (e) => api("/api/speakers/scan", {}, e.targ
 $("#connect-all").addEventListener("click", (e) => api("/api/speakers/connect-all", {}, e.target));
 $("#play-pause").addEventListener("click", (e) =>
   api(state?.spotify?.is_playing ? "/api/spotify/pause" : "/api/spotify/play", {}, e.target));
+$("#shuffle").addEventListener("click", (e) =>
+  api("/api/spotify/shuffle", { enabled: state?.spotify?.shuffle === false }, e.target));
 document.querySelectorAll("[data-sp]").forEach((b) =>
   b.addEventListener("click", (e) => api(`/api/spotify/${b.dataset.sp}`, {}, e.target)));
 const mv = $("#master-vol");

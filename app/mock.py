@@ -88,6 +88,7 @@ class MockSpotify:
 
     def __init__(self, playlist_name: str = "Christmas"):
         self._playing = False
+        self.shuffle = True
         self._track = 0
         self._tracks = [
             ("All I Want for Christmas Is You", "Mariah Carey"),
@@ -113,6 +114,7 @@ class MockSpotify:
             "album_art": None,
             "device": "Christmas Lights (mock)",
             "volume": None,
+            "shuffle": self.shuffle,
         }
 
     async def play(self, uri: str | None = None) -> None:
@@ -120,6 +122,9 @@ class MockSpotify:
 
     async def pause(self) -> None:
         self._playing = False
+
+    async def set_shuffle(self, enabled: bool) -> None:
+        self.shuffle = bool(enabled)
 
     async def next(self) -> None:
         self._track += 1

@@ -58,3 +58,10 @@ def test_alexa_rejects_unsigned_when_verifying():
     with TestClient(create_app(s)) as c:
         r = c.post("/all_is_bright", content=json.dumps({"request": {"type": "LaunchRequest"}}))
         assert r.status_code == 400
+
+
+def test_shuffle_toggle(client):
+    st = client.post("/api/spotify/shuffle", json={"enabled": False}).json()["state"]
+    assert st["spotify"]["shuffle"] is False
+    st = client.post("/api/spotify/shuffle", json={"enabled": True}).json()["state"]
+    assert st["spotify"]["shuffle"] is True

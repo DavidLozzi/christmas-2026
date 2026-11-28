@@ -90,6 +90,10 @@ class Controller:
         await self.spotify.pause()
         self.note("Paused")
 
+    async def set_shuffle(self, enabled: bool) -> None:
+        await self.spotify.set_shuffle(enabled)
+        self.note(f"Shuffle {'on' if enabled else 'off'}")
+
     async def start_show(self) -> None:
         """Connect speakers, route audio, set volume, play the Christmas playlist."""
         self.note("Starting the show 🎄")
@@ -111,6 +115,7 @@ class Controller:
                 await self.spotify.refresh()
             if self.spotify.logged_in():
                 await self.spotify.activate()
+                await self.spotify.set_shuffle(True)  # shuffle is always on by default
                 self._activated = True
                 self.note(f"Spotify ready on '{self.s.spotify_device_name}'")
 

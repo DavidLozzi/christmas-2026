@@ -119,6 +119,9 @@ class Spotify:
     async def play(self, uri: str | None = None) -> None:
         await self._thread(self._play, uri)
 
+    async def set_shuffle(self, enabled: bool) -> None:
+        await self._thread(lambda: self._client().shuffle(bool(enabled), device_id=self._device_id(self._client())))
+
     async def pause(self) -> None:
         await self._thread(self._call, "pause_playback")
 

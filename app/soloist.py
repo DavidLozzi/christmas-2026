@@ -149,6 +149,9 @@ class Soloist:
         if not self._auth.get("is_active"):
             await self._commands({"command": "activate"})
 
+    async def set_shuffle(self, enabled: bool) -> None:
+        await self._commands({"command": "set_shuffle", "enabled": bool(enabled)})
+
     async def pause(self) -> None:
         await self._commands({"command": "pause"})
 

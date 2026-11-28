@@ -34,6 +34,10 @@ class Play(BaseModel):
     uri: str | None = None
 
 
+class Shuffle(BaseModel):
+    enabled: bool = True
+
+
 def build_controller(settings: Settings) -> Controller:
     if settings.mock:
         from app.mock import MockAudio, MockBluetooth, MockSpotify
@@ -141,6 +145,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/spotify/pause")
     async def pause(request: Request):
         return await guarded(request, ctl(request).pause())
+
+    @app.post("/api/spotify/shuffle")
+    async def shuffle(body: Shuffle, request: Request):
+        return await guarded(request, ctl(request).set_shuffle(body.enabled))
 
     @app.post("/api/spotify/next")
     async def next_track(request: Request):
