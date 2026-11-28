@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import time
 from collections import deque
 from typing import Any
 
 from app.config import Settings
 from app.spotify import SpotifyError
+
+log = logging.getLogger(__name__)
 
 
 class Controller:
@@ -17,6 +21,8 @@ class Controller:
         self.audio = audio
         self.spotify = spotify
         self.log: deque[dict] = deque(maxlen=50)
+        self._routed: set[str] | None = None
+        self._activated = False
 
     def note(self, msg: str, level: str = "info") -> None:
         self.log.appendleft({"t": time.strftime("%H:%M:%S"), "msg": msg, "level": level})
@@ -49,6 +55,7 @@ class Controller:
 
     async def reroute(self) -> list[str]:
         slaves = await self.audio.rebuild()
+        self._routed = set(slaves)
         if slaves:
             self.note(f"Audio routed to {len(slaves)} speaker(s)")
         else:
@@ -89,6 +96,31 @@ class Controller:
         await self.connect_all()
         await self.set_volume(self.s.default_volume)
         await self.play(self.s.christmas_playlist or None)
+
+    # ---- background upkeep (no phone or button press needed) --------------------
+    async def tick(self) -> None:
+        """Re-route audio when the set of connected BT speakers changes; after boot, make the
+        Spotify receiver the active Connect device once so it is ready to be driven remotely."""
+        current = {s.name for s in await self.audio.bluetooth_sinks()}
+        if current != self._routed and (current or self._routed):
+            if current:
+                self.note("Speakers changed; re-routing audio")
+            await self.reroute()
+        if not self._activated and hasattr(self.spotify, "activate"):
+            if hasattr(self.spotify, "refresh"):
+                await self.spotify.refresh()
+            if self.spotify.logged_in():
+                await self.spotify.activate()
+                self._activated = True
+                self.note(f"Spotify ready on '{self.s.spotify_device_name}'")
+
+    async def keep_alive(self, interval: float = 15.0) -> None:
+        while True:
+            try:
+                await self.tick()
+            except Exception as e:  # never let upkeep kill the server
+                log.warning("upkeep failed: %s", e)
+            await asyncio.sleep(interval)
 
     # ---- state ----------------------------------------------------------------
     async def state(self) -> dict[str, Any]:

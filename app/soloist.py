@@ -144,6 +144,11 @@ class Soloist:
         else:
             await self._commands(*self._activate(), {"command": "play"})
 
+    async def activate(self) -> None:
+        """Become the active Connect device (shows as connected in Spotify apps)."""
+        if not self._auth.get("is_active"):
+            await self._commands({"command": "activate"})
+
     async def pause(self) -> None:
         await self._commands({"command": "pause"})
 

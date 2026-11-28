@@ -86,3 +86,14 @@ async def test_unreachable():
         await s.pause()
     await s.refresh()  # never raises
     assert not s.logged_in()
+
+
+async def test_activate_only_when_inactive():
+    server, addr, received = await fake_server(is_active=False)
+    try:
+        s = Soloist(addr)
+        await s.refresh()
+        await s.activate()
+        assert [m["command"] for m in received] == ["activate"]
+    finally:
+        server.close()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -59,7 +60,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         app.state.ctl = build_controller(settings)
         app.state.ctl.note("Server started" + (" (mock mode)" if settings.mock else ""))
+        upkeep = asyncio.create_task(app.state.ctl.keep_alive())
         yield
+        upkeep.cancel()
 
     app = FastAPI(title="Christmas 2026", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")

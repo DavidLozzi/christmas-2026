@@ -57,6 +57,11 @@ class MockAudio:
     def _sink_name(self, mac: str) -> str:
         return f"bluez_output.{mac.replace(':', '_')}.1"
 
+    async def bluetooth_sinks(self) -> list:
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(name=self._sink_name(d.mac)) for d in await self._bt.devices() if d.connected]
+
     async def rebuild(self) -> list[str]:
         slaves = [self._sink_name(d.mac) for d in await self._bt.devices() if d.connected]
         self._has_combined = bool(slaves)
