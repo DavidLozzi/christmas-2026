@@ -2,7 +2,7 @@
 
 A web page on the Raspberry Pi that:
 
-- connects several Bluetooth speakers at once (tested with **1V6 Light Show hub** and **BCG JBL Flip 5**),
+- connects several Bluetooth speakers at once (tested with **1V6 Light Show hub** and **JBL Flip 5**),
 - plays your Spotify (Premium) to **all** connected speakers together,
 - answers the existing dev-mode **Alexa** skill ("start the show", pause, play, volume).
 
@@ -20,7 +20,7 @@ The control page is LAN-only. ngrok exposes only the Alexa endpoint and the Spot
 ```sh
 uv sync
 uv run pytest
-XMAS_MOCK=true SPEAKERS="1V6 Light Show hub,BCG JBL Flip 5" uv run uvicorn app.main:app --reload
+XMAS_MOCK=true SPEAKERS="1V6 Light Show hub,JBL Flip 5" uv run uvicorn app.main:app --reload
 # open http://127.0.0.1:8000
 ```
 
