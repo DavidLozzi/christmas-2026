@@ -1,0 +1,17 @@
+[Unit]
+Description=Christmas 2026 control (FastAPI)
+After=network-online.target bluetooth.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@APPDIR@
+# pactl talks to the desktop user's PipeWire session
+Environment=XDG_RUNTIME_DIR=/run/user/@UID@
+Environment=PATH=@APPDIR@/.venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@APPDIR@/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

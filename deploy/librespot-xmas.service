@@ -1,0 +1,24 @@
+[Unit]
+Description=librespot Spotify Connect receiver ("Christmas Lights")
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+# Output through the desktop user's PipeWire so audio reaches the combined BT sink
+Environment=XDG_RUNTIME_DIR=/run/user/@UID@
+EnvironmentFile=-@APPDIR@/.env
+ExecStart=/usr/bin/librespot \
+  --name "${SPOTIFY_DEVICE_NAME}" \
+  --device-type speaker \
+  --backend pulseaudio \
+  --bitrate 320 \
+  --initial-volume 100 \
+  --volume-ctrl fixed \
+  --cache @HOME@/.cache/librespot \
+  --enable-volume-normalisation
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

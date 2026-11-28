@@ -1,0 +1,14 @@
+[Unit]
+Description=ngrok tunnel for Alexa + Spotify login (public-only nginx on 127.0.0.1:8081)
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+User=@USER@
+EnvironmentFile=@APPDIR@/.env
+ExecStart=/usr/local/bin/ngrok http --domain=${NGROK_DOMAIN} 127.0.0.1:8081 --log stdout --log-level warn
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

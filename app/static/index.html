@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Control</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>🎄 Christmas Control</h1>
+    <span id="mock" class="badge" hidden>mock mode</span>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <button id="start-show" class="big">Start the show</button>
+      <label class="vol">Master volume
+        <input id="master-vol" type="range" min="0" max="100">
+        <output id="master-vol-out">–</output>
+      </label>
+      <div class="row"><p id="route" class="muted"></p><button id="reroute" class="ghost">Re-route</button></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Speakers</h2>
+        <div class="row">
+          <button id="scan" class="ghost">Scan</button>
+          <button id="connect-all">Connect all</button>
+        </div>
+      </div>
+      <p class="muted">Put a new speaker in pairing mode before connecting.</p>
+      <ul id="speakers" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Spotify</h2></div>
+      <div id="spotify-login" hidden>
+        <p id="spotify-login-msg" class="muted"></p>
+        <a id="spotify-login-btn" class="button" href="/api/spotify/login">Log in to Spotify</a>
+      </div>
+      <div id="spotify-player" hidden>
+        <div class="now">
+          <img id="art" alt="" hidden>
+          <div>
+            <div id="track" class="track">Nothing playing</div>
+            <div id="artist" class="muted"></div>
+            <div id="device" class="muted small"></div>
+          </div>
+        </div>
+        <div class="row controls">
+          <button data-sp="previous" class="ghost" aria-label="Previous">⏮</button>
+          <button id="play-pause" aria-label="Play">▶</button>
+          <button data-sp="next" class="ghost" aria-label="Next">⏭</button>
+          <button data-sp="transfer" class="ghost">Play here</button>
+        </div>
+        <div id="playlists" class="row wrap"></div>
+        <p id="spotify-error" class="error" hidden></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Activity</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
