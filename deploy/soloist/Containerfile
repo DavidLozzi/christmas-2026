@@ -1,0 +1,19 @@
+# Spotify Soloist (official headless Spotify Connect client) in Debian 13.
+# Soloist needs glibc >= 2.38; the Pi runs Bookworm (2.36), so it lives in this container.
+# The binary is downloaded from Spotify at build time and never committed or published
+# (Spotify's terms forbid redistributing it). Builds expire after 90 days: rebuild with
+#   ./deploy/soloist/build.sh
+FROM debian:trixie-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl libpipewire-0.3-0t64 libpulse0 libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG SOLOIST_ARCH=arm64
+RUN curl --fail --location -o /tmp/soloist.tar.gz \
+      "https://soloist-builds.spotifycdn.com/soloist_release_${SOLOIST_ARCH}.tar.gz" \
+ && mkdir /tmp/s && tar -xzf /tmp/soloist.tar.gz -C /tmp/s \
+ && install -m 755 /tmp/s/soloist /usr/local/bin/soloist \
+ && rm -rf /tmp/s /tmp/soloist.tar.gz
+
+ENTRYPOINT ["/usr/local/bin/soloist"]

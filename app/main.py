@@ -41,9 +41,15 @@ def build_controller(settings: Settings) -> Controller:
         return Controller(settings, bt, MockAudio(bt, settings.combined_sink), MockSpotify())
     from app.audio import Audio
     from app.bluetooth import Bluetooth
-    from app.spotify import Spotify
+    if settings.soloist_ws:
+        from app.soloist import Soloist
 
-    return Controller(settings, Bluetooth(), Audio(settings.combined_sink), Spotify(settings))
+        player = Soloist(settings.soloist_ws, settings.spotify_device_name)
+    else:
+        from app.spotify import Spotify
+
+        player = Spotify(settings)
+    return Controller(settings, Bluetooth(), Audio(settings.combined_sink), player)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

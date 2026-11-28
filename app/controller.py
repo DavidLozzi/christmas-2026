@@ -109,8 +109,12 @@ class Controller:
                                  "connected": False, "target": True, "volume": None})
         speakers.sort(key=lambda x: (not x["target"], x["name"].lower()))
 
-        spotify: dict[str, Any] = {"configured": self.spotify.configured, "logged_in": False}
+        spotify: dict[str, Any] = {"configured": self.spotify.configured, "logged_in": False,
+                                   "pair_only": hasattr(self.spotify, "refresh"),
+                                   "device_name": self.s.spotify_device_name}
         if self.spotify.configured:
+            if hasattr(self.spotify, "refresh"):
+                await self.spotify.refresh()
             spotify["logged_in"] = self.spotify.logged_in()
             if spotify["logged_in"]:
                 try:

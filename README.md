@@ -9,7 +9,7 @@ A web page on the Raspberry Pi that:
 ```
  phone/laptop ──LAN──► nginx :80 ──► FastAPI :8000 ──► bluetoothctl (pair/connect)
                                          │            └► pactl (PipeWire combined sink "xmas_all")
-                                         └► Spotify Web API ──► librespot "Christmas Lights" ──► xmas_all ──► 🔊🔊
+                                         └► Soloist WebSocket ──► Spotify Soloist "Christmas Lights" ──► xmas_all ──► 🔊🔊
  Alexa ──► ngrok ──► nginx 127.0.0.1:8081 (only /all_is_bright, /spotify/callback) ──► FastAPI
 ```
 
@@ -35,18 +35,20 @@ cd christmas-2026
 ./deploy/install.sh        # first run creates .env; fill it in, then run again
 ```
 
-`install.sh` is safe to re-run. It installs packages, librespot (from raspotify), uv and the Python deps, the nginx site, and three systemd units: `christmas`, `librespot-xmas` and `ngrok-xmas`. It also disables the old `mystartup.service`.
+`install.sh` is safe to re-run. It installs packages, Spotify Soloist (as a podman image), uv and the Python deps, the nginx site, and three systemd units: `christmas`, `soloist-xmas` and `ngrok-xmas`. It also disables the old `mystartup.service`.
 
 Later updates: `./deploy/update.sh`, which pulls, syncs deps and restarts.
 
 ### 1. Spotify setup (once)
 
-1. Go to <https://developer.spotify.com/dashboard> and create an app. Pick **Web API**.
-2. Add the redirect URI `https://<your-ngrok-domain>/spotify/callback`. Spotify rejects plain-http LAN addresses, which is why the callback goes through ngrok.
-3. Put the Client ID and Client Secret in `.env`. Set `CHRISTMAS_PLAYLIST` to one of **your** playlists (`spotify:playlist:<id>`).
-4. Run `sudo systemctl restart christmas`.
-5. **Wake up librespot once.** On a phone on the same wifi, open Spotify, tap the devices icon and pick **Christmas Lights**. librespot caches the login, so after that the web page can find it by itself.
-6. On the control page, click **Log in to Spotify**. ngrok's free tier shows a "you are about to visit" page first; click *Visit Site*.
+Playback uses **Spotify Soloist**, Spotify's official headless Connect client. librespot can no longer get audio keys for many accounts. Soloist needs glibc 2.38+, and Bookworm is older, so it runs in a Debian 13 podman container (`deploy/soloist/`) built from Spotify's own download. The binary is never committed.
+
+1. Create a Soloist API key at <https://developer.spotify.com/dashboard/soloist> (needs Premium). Put it in `.env` as `SOLOIST_API_KEY=...`.
+2. Set `CHRISTMAS_PLAYLIST` to one of **your** playlists (`spotify:playlist:<id>`).
+3. Run `sudo systemctl restart soloist-xmas christmas`.
+4. **Pair once.** In the Spotify app on the same wifi, open the devices list and pick **Christmas Lights**. Soloist stores the session, and from then on the Pi drives it alone through Soloist's local WebSocket API (`SOLOIST_WS`). That covers **Start the show**, Alexa, play/pause/skip, shuffle and looping the playlist.
+
+Soloist builds expire 90 days after they're built. `./deploy/update.sh` rebuilds the image when it's over 30 days old. To rebuild by hand: `./deploy/soloist/build.sh && sudo systemctl restart soloist-xmas`.
 
 ### 2. Speakers
 
@@ -74,12 +76,12 @@ Requests are checked against Amazon's signature and timestamp (`ALEXA_VERIFY=tru
 
 ```sh
 journalctl -u christmas -f            # app
-journalctl -u librespot-xmas -f       # Spotify receiver
+journalctl -u soloist-xmas -f         # Spotify receiver (Soloist)
 journalctl -u ngrok-xmas -f           # tunnel
 pactl list short sinks                # expect bluez_output.* and xmas_all
 bluetoothctl devices Connected
 ```
 
-- **"Spotify device 'Christmas Lights' not found"**: redo step 5 of the Spotify setup, and check `journalctl -u librespot-xmas`.
+- **"Spotify device 'Christmas Lights' not found"**: redo step 4 of the Spotify setup (pair), and check `journalctl -u soloist-xmas`.
 - **No sound but Spotify says playing**: press **Re-route** (`POST /api/speakers/reroute`), or check that `xmas_all` is in `pactl list short sinks`.
 - **pactl "Connection refused"**: the desktop user session must be logged in. The Pi auto-logs in to the desktop by default.

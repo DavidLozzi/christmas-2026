@@ -1,0 +1,28 @@
+[Unit]
+Description=Spotify Soloist Connect receiver ("Christmas Lights"), in a Debian 13 container
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+# Rootless podman as the desktop user, so Soloist reaches that user's PipeWire and plays to
+# the default sink (the app makes the combined BT sink xmas_all the default).
+Environment=XDG_RUNTIME_DIR=/run/user/@UID@
+EnvironmentFile=-@APPDIR@/.env
+ExecStartPre=/usr/bin/mkdir -p @HOME@/.local/share/soloist-xmas @HOME@/.cache/soloist-xmas
+ExecStartPre=-/usr/bin/podman --cgroup-manager=cgroupfs rm -f soloist-xmas
+# Load SOLOIST_API_KEY from .env into Soloist's data dir via stdin (keeps it off the command line).
+ExecStartPre=/bin/sh -c 'test -n "$$SOLOIST_API_KEY" || { echo "Set SOLOIST_API_KEY in .env"; exit 1; }; printf "%%s\n" "$$SOLOIST_API_KEY" | /usr/bin/podman --cgroup-manager=cgroupfs run --rm -i --userns keep-id -v @HOME@/.local/share/soloist-xmas:/data localhost/soloist:latest setup-api-key --data-dir /data'
+ExecStart=/usr/bin/podman --cgroup-manager=cgroupfs run --rm --name soloist-xmas \
+  --network host --userns keep-id \
+  -e XDG_RUNTIME_DIR=/run/user/@UID@ -v /run/user/@UID@:/run/user/@UID@ \
+  -v @HOME@/.local/share/soloist-xmas:/data -v @HOME@/.cache/soloist-xmas:/cache \
+  localhost/soloist:latest \
+  --device-name "${SPOTIFY_DEVICE_NAME}" --data-dir /data --cache-dir /cache --cache-size 500 \
+  --ws 127.0.0.1:9090 --initial-volume 100
+ExecStop=/usr/bin/podman --cgroup-manager=cgroupfs stop -t 5 soloist-xmas
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

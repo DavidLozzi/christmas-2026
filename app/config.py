@@ -42,6 +42,8 @@ class Settings:
     spotify_client_secret: str = ""
     spotify_redirect_uri: str = ""
     spotify_device_name: str = "Christmas Lights"
+    # Spotify Soloist WebSocket (host:port). When set, playback goes through Soloist.
+    soloist_ws: str = ""
     christmas_playlist: str = ""
     playlists: list[tuple[str, str]] = field(default_factory=list)
     spotify_token_path: Path = Path("~/.config/christmas-2026/spotify_token.json")
@@ -64,6 +66,7 @@ def load_settings() -> Settings:
         spotify_client_secret=env("SPOTIFY_CLIENT_SECRET") or "",
         spotify_redirect_uri=env("SPOTIFY_REDIRECT_URI") or "",
         spotify_device_name=env("SPOTIFY_DEVICE_NAME") or "Christmas Lights",
+        soloist_ws=env("SOLOIST_WS") or "",
         christmas_playlist=env("CHRISTMAS_PLAYLIST") or "",
         playlists=_playlists(env("PLAYLISTS")),
         spotify_token_path=Path(

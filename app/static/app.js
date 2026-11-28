@@ -87,6 +87,11 @@ function renderSpotify(sp, playlists, christmas) {
     $("#spotify-login-btn").hidden = true;
     return;
   }
+  if (!ready && sp.pair_only) {
+    $("#spotify-login-msg").textContent = `Pair once: in the Spotify app on this wifi, open the devices list and pick "${sp.device_name}". After that this page controls it on its own.`;
+    $("#spotify-login-btn").hidden = true;
+    return;
+  }
   if (!ready) {
     $("#spotify-login-msg").textContent = "Connect your Spotify Premium account.";
     $("#spotify-login-btn").hidden = false;
