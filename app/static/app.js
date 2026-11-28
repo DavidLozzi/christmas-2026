@@ -1,6 +1,7 @@
 const $ = (s) => document.querySelector(s);
 let state = null;
 let dragging = false;
+let showAllBt = false;
 
 function toast(msg) {
   const t = $("#toast");
@@ -49,8 +50,14 @@ function volumeControl(value, onChange, label) {
   return el("label", { class: "vol" }, "Volume", input, out);
 }
 
-function renderSpeakers(speakers) {
+function renderSpeakers(all) {
   const ul = $("#speakers");
+  // Hide nearby Bluetooth devices we don't care about unless asked: show only configured/connected speakers.
+  const speakers = showAllBt ? all : all.filter((s) => s.target || s.connected);
+  const hidden = all.length - all.filter((s) => s.target || s.connected).length;
+  const toggle = $("#toggle-all-bt");
+  toggle.hidden = hidden === 0 && !showAllBt;
+  toggle.textContent = showAllBt ? "Hide other devices" : `Show all Bluetooth devices (${hidden})`;
   ul.replaceChildren(
     ...speakers.map((s) => {
       const status = s.connected ? "Connected" : s.paired ? "Paired, not connected" : s.mac ? "Not paired" : "Not found yet";
@@ -133,6 +140,7 @@ async function refresh() {
 
 $("#start-show").addEventListener("click", (e) => api("/api/show/start", {}, e.target));
 $("#reroute").addEventListener("click", (e) => api("/api/speakers/reroute", {}, e.target));
+$("#toggle-all-bt").addEventListener("click", () => { showAllBt = !showAllBt; if (state) renderSpeakers(state.speakers); });
 $("#scan").addEventListener("click", (e) => api("/api/speakers/scan", {}, e.target));
 $("#connect-all").addEventListener("click", (e) => api("/api/speakers/connect-all", {}, e.target));
 $("#play-pause").addEventListener("click", (e) =>
